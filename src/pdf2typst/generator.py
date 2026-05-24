@@ -134,6 +134,11 @@ def _generate_text_block(
     spans_text = "".join(
         _generate_span(s, dominant_size, dominant_font) for s in block.spans
     )
+    # Typst greedily parses `](` or `][` as a second argument list on the preceding
+    # #text()[...] call, entering code mode where inner `#text(...)` is invalid.
+    # Use markup-level Unicode escapes instead of literal chars — `\u{XXXX}` is a
+    # markup escape (not a `#expr`) so Typst won't extend the function call.
+    spans_text = spans_text.replace("](", r"]\u{0028}").replace("][", r"]\u{005B}")
 
     # Skip blocks that produce no visible output
     if not spans_text.strip():
